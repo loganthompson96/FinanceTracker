@@ -1,0 +1,35 @@
+# Build output
+bin/
+obj/
+*.user
+.vs/
+.idea/
+TestResults/
+
+# Frontend
+web/node_modules/
+web/dist/
+src/FinanceTracker.Api/wwwroot/
+
+# Local Postgres (make db)
+db/node_modules/
+db/.pgdata/
+
+# Never commit data, keys or secrets
+*.db
+*.db-*
+*.sqlite
+vault.json
+vault.json.*
+*.pem
+*.key
+*.pfx
+.env
+.env.*
+.neon
+appsettings.*.local.json
+
+.DS_Store
+
+# built MCP server
+artifacts/

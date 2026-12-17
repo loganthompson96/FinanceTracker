@@ -1,0 +1,29 @@
+services:
+  # The private instance. The service name becomes the *.onrender.com address, so change it in a fork.
+  - type: web
+    name: logan-finance
+    runtime: docker
+    plan: free
+    # Next to the Neon database (aws-us-east-1).
+    region: virginia
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      # Neon's direct connection string, entered in the Render dashboard. See README.md.
+      - key: DATABASE_URL
+        sync: false
+
+  # The public demo: fictional data, reseeded on every start, read-only. It needs a database of its own;
+  # it refuses to start against one that holds a real vault.
+  - type: web
+    name: logan-finance-demo
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: Demo__Enabled
+        value: "true"

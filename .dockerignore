@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+**/node_modules/
+web/dist/
+src/FinanceTracker.Api/wwwroot/
+artifacts/
+tests/
+db/
+.git/
+.github/
+.env
+.env.*
+*.db
+*.db-*
+vault.json

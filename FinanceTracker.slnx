@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FinanceTracker.Api/FinanceTracker.Api.csproj" />
+    <Project Path="src/FinanceTracker.Core/FinanceTracker.Core.csproj" />
+    <Project Path="src/FinanceTracker.Infrastructure/FinanceTracker.Infrastructure.csproj" />
+    <Project Path="src/FinanceTracker.Mcp/FinanceTracker.Mcp.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FinanceTracker.Api.Tests/FinanceTracker.Api.Tests.csproj" />
+    <Project Path="tests/FinanceTracker.Core.Tests/FinanceTracker.Core.Tests.csproj" />
+  </Folder>
+</Solution>
