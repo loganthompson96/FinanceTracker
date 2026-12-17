@@ -12,7 +12,7 @@
 - **Settings** uses one layout for every connection: status and **Sync now** in the card header, then the explanation, last sync, the form, and what the last sync did. Buttons read Connect, Replace and Disconnect for every source, every field has a label, and saves confirm when they work.
 - Card spacing, section headings and square corners are the same on every page. Due dates and counts use the same wording everywhere ("in 1 day", "3 new transactions").
 - Unlock backoff is tracked per client address, so someone else's wrong guesses can't lock the owner out.
-- When hosted, the app accepts requests only from its own public address. Localhost origins are refused.
+- When hosted, the API refuses requests whose `Origin` header isn't the app's own public address, localhost included.
 
 ### Removed
 - **Budget**: the page, API, plain-text budget parser, the `get_budget` MCP tool and the `BudgetItems` table (migration `RemoveBudget`).
