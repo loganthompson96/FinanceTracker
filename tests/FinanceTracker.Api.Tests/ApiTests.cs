@@ -123,50 +123,6 @@ public sealed class ApiTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task Budget_import_summary_and_edit()
-    {
-        var client = await UnlockedClientAsync();
-        const string text = """
-            Income:
-            Salary = 4600 [Income: PAYROLL]
-
-            Bills:
-            Rent = 2100 [Housing]
-            Streaming = 15 [Subscriptions; group: Fun]
-            Snacks = 20 [NotACategory]
-
-            Due dates:
-            Rent due end of month
-            """;
-
-        var preview = await client.PostAsJsonAsync("/api/budget/parse", new { text }, Ct);
-        var parsed = await preview.Content.ReadFromJsonAsync<JsonElement>(Ct);
-        Assert.Equal(4, parsed.GetProperty("items").GetArrayLength());
-        Assert.Equal(1, parsed.GetProperty("warnings").GetArrayLength());
-
-        var import = await client.PostAsJsonAsync("/api/budget/import", new { text, replace = true }, Ct);
-        Assert.Equal(HttpStatusCode.OK, import.StatusCode);
-        Assert.Equal(4, (await import.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("imported").GetInt32());
-
-        var budget = await client.GetFromJsonAsync<JsonElement>("/api/budget?month=2026-11", Ct);
-        Assert.Equal("2026-11", budget.GetProperty("month").GetString());
-        var rent = budget.GetProperty("items").EnumerateArray().Single(i => i.GetProperty("name").GetString() == "Rent");
-        Assert.Equal("EndOfMonth", rent.GetProperty("dueRule").GetString());
-        Assert.Equal("2026-11-30", rent.GetProperty("dueDate").GetString());
-        Assert.Equal(0m, rent.GetProperty("actual").GetDecimal());
-
-        var id = rent.GetProperty("id").GetString();
-        var update = await client.PutAsJsonAsync($"/api/budget/items/{id}", new { name = "Rent", kind = "Expense", amount = 2200, category = "Housing", dueRule = "DayOfMonth", dueDay = 1 }, Ct);
-        Assert.Equal(HttpStatusCode.OK, update.StatusCode);
-        var missingDay = await client.PutAsJsonAsync($"/api/budget/items/{id}", new { name = "Rent", kind = "Expense", amount = 2200, dueRule = "DayOfMonth" }, Ct);
-        Assert.Equal(HttpStatusCode.BadRequest, missingDay.StatusCode);
-
-        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/api/budget?month=November", Ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/api/budget/import", new { text = "nothing here" }, Ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync($"/api/budget/items/{id}", Ct)).StatusCode);
-    }
-
-    [Fact]
     public async Task Transactions_flow_filter_returns_a_sum()
     {
         var client = await UnlockedClientAsync();

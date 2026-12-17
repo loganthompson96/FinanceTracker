@@ -208,46 +208,6 @@ export type TransferReview = {
   resolvedAt?: string;
 };
 
-export type BudgetKind = "Income" | "Expense";
-export type BudgetDueRule = "None" | "DayOfMonth" | "EndOfMonth" | "DayAfterPayday";
-
-/** A budget line with what actually happened. `actual` and `average` are missing when it isn't linked to transactions. */
-export type BudgetLine = {
-  id: string;
-  name: string;
-  kind: BudgetKind;
-  amount: number;
-  group?: string;
-  category?: string;
-  match?: string;
-  dueRule: BudgetDueRule;
-  dueDay?: number;
-  note?: string;
-  sortOrder: number;
-  actual?: number;
-  average?: number;
-  dueDate?: string;
-  nextDue?: string;
-  daysUntilDue?: number;
-  paid: boolean;
-};
-
-export type UpcomingBudgetBill = { id: string; name: string; group?: string; amount: number; dueDate: string; daysUntilDue: number; paid: boolean };
-export type SafeToSpend = { checkingBalance: number; nextPayday: string; bills: UpcomingBudgetBill[]; amount: number };
-export type PaySchedule = { last: string; next: string; intervalDays: number; cadence: string };
-
-export type Budget = {
-  month: string;
-  items: BudgetLine[];
-  unbudgeted: { category: string; actual: number; average?: number }[];
-  averageMonths: string[];
-  pay?: PaySchedule;
-  safeToSpend?: SafeToSpend;
-};
-
-export type ParsedBudgetItem = Pick<BudgetLine, "name" | "kind" | "amount" | "group" | "category" | "match" | "dueRule" | "dueDay" | "note">;
-export type BudgetParseResult = { items: ParsedBudgetItem[]; warnings: string[] };
-
 export type DebtCard = {
   id: string;
   name: string;

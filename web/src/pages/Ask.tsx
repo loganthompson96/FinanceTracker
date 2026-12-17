@@ -75,7 +75,7 @@ export function AskPage() {
         title="Ask"
         description="Ask Claude about your accounts, spending, investments and loans. Uses your Claude subscription through Claude Code."
         actions={turns.length > 0 && (
-          <Button size="sm" onClick={() => { update([]); ask.reset(); }} disabled={ask.isPending}><Eraser className="size-3.5" />New conversation</Button>
+          <Button onClick={() => { update([]); ask.reset(); }} disabled={ask.isPending}><Eraser className="size-4" />New conversation</Button>
         )}
       />
 
@@ -84,12 +84,12 @@ export function AskPage() {
         <>
           <div className="flex-1 space-y-5 pb-4" aria-live="polite">
             {turns.length === 0 && (
-              <div className="rounded-xl border border-line bg-card p-6">
+              <div className="border-2 border-ink/15 bg-card p-6">
                 <div className="flex items-center gap-2 text-sm font-medium"><Sparkles className="size-4 text-accent" />Try asking</div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {SUGGESTIONS.map((s) => (
                     <button key={s} type="button" onClick={() => send(s)}
-                      className="rounded-full border border-line bg-surface px-3 py-1.5 text-left text-sm hover:border-accent/50 hover:bg-accent/5">
+                      className="border-2 border-ink/25 bg-surface px-3 py-1.5 text-left text-sm font-medium hover:border-ink hover:bg-highlight hover:text-on-highlight">
                       {s}
                     </button>
                   ))}
@@ -104,11 +104,11 @@ export function AskPage() {
             {turns.map((t, i) =>
               t.role === "user" ? (
                 <div key={i} className="flex justify-end">
-                  <div className="max-w-[80%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-accent px-4 py-2.5 text-sm text-white">{t.content}</div>
+                  <div className="max-w-[80%] whitespace-pre-wrap bg-ink px-4 py-2.5 text-sm text-surface">{t.content}</div>
                 </div>
               ) : (
                 <div key={i} className="max-w-[90%]">
-                  <div className="prose-chat rounded-2xl rounded-bl-sm border border-line bg-card px-4 py-3 text-sm">
+                  <div className="prose-chat border-2 border-ink/15 bg-card px-4 py-3 text-sm">
                     <Markdown remarkPlugins={[remarkGfm]}>{t.content}</Markdown>
                   </div>
                   {t.tools && t.tools.length > 0 && (
@@ -119,7 +119,7 @@ export function AskPage() {
             )}
 
             {ask.isPending && (
-              <div className="max-w-[90%] rounded-2xl rounded-bl-sm border border-line bg-card px-4 py-3">
+              <div className="max-w-[90%] border-2 border-ink/15 bg-card px-4 py-3">
                 <Spinner label="Looking through your finances…" />
               </div>
             )}
@@ -133,7 +133,7 @@ export function AskPage() {
           </div>
 
           <form onSubmit={onSubmit} className="sticky bottom-0 -mx-1 bg-surface px-1 pb-2 pt-2">
-            <div className="flex items-end gap-2 rounded-2xl border border-line bg-card p-2 focus-within:border-accent/60">
+            <div className="flex items-end gap-2 border-2 border-ink/25 bg-card p-2 focus-within:border-accent">
               <label htmlFor="ask-input" className="sr-only">Question</label>
               <textarea
                 id="ask-input"
@@ -170,19 +170,19 @@ function SetupChecklist({ status }: { status?: ChatStatus }) {
     },
     {
       done: !!status?.mcpTokenValid,
-      title: status?.mcpAccessEnabled && !status.mcpTokenValid ? "Claude access needs fixing" : "Claude access is on",
-      help: status?.mcpAccessSupported === false ? <>Needs the macOS Keychain.</> : (
+      title: status?.mcpAccessEnabled && !status.mcpTokenValid ? "Claude access needs attention" : "Claude access is on",
+      help: status?.mcpAccessSupported === false ? <>Needs the macOS Keychain, so it's only available when the app runs on your Mac.</> : (
         <>
           {status?.mcpAccessEnabled && <p>The access token saved in your Keychain doesn't match. Fixing it creates a new one.</p>}
           <Button size="sm" variant="primary" className="mt-1" disabled={enable.isPending} onClick={() => enable.mutate(true)}>
-            {status?.mcpAccessEnabled ? "Fix Claude access" : "Turn on Claude access"}
+            {status?.mcpAccessEnabled ? "Fix access token" : "Turn on Claude access"}
           </Button>
         </>
       ),
     },
   ];
   return (
-    <div className="rounded-xl border border-line bg-card p-6 text-sm">
+    <div className="border-2 border-ink/15 bg-card p-6 text-sm">
       <p className="font-medium">A few things to set up first</p>
       <ul className="mt-3 space-y-3">
         {steps.map((s) => (

@@ -234,27 +234,3 @@ public sealed class TransferReview
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset? ResolvedAt { get; set; }
 }
-
-/// <summary>
-/// One line of the monthly budget. Its actual amount comes from bank and card transactions in
-/// <see cref="Category"/> and/or whose description or merchant contains <see cref="Match"/>.
-/// </summary>
-public sealed class BudgetItem
-{
-    public Guid Id { get; set; } = Guid.CreateVersion7();
-    public required string Name { get; set; }
-    public BudgetKind Kind { get; set; }
-
-    /// <summary>Planned amount per month (positive, for income and expenses alike).</summary>
-    public decimal Amount { get; set; }
-
-    /// <summary>Lines with the same group (e.g. "Utilities") are shown and totalled together.</summary>
-    public string? Group { get; set; }
-
-    public string? Category { get; set; }
-    public string? Match { get; set; }
-    public BudgetDueRule DueRule { get; set; }
-    public int? DueDay { get; set; }
-    public string? Note { get; set; }
-    public int SortOrder { get; set; }
-}

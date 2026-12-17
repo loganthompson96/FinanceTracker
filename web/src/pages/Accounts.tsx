@@ -43,14 +43,14 @@ export function AccountsPage() {
                 {showHidden ? "Hide hidden" : `Show hidden (${hiddenCount})`}
               </Button>
             )}
-            <Button variant="primary" onClick={() => setAdding(true)}><Plus className="size-4" />Manual account</Button>
+            <Button variant="primary" onClick={() => setAdding(true)}><Plus className="size-4" />Add account</Button>
           </>
         }
       />
       {data.length === 0 && (
         <Empty title="No accounts yet">Connect SimpleFIN or Coinbase, or add a wallet, in <Link to="/settings" className="text-accent underline">Settings</Link>.</Empty>
       )}
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-10">
         {GROUPS.map((g) => {
           const accounts = visible.filter((a) => g.types.includes(a.type));
           if (accounts.length === 0) return null;

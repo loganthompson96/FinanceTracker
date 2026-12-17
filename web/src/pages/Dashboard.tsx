@@ -5,7 +5,7 @@ import { useDashboard } from "../api/hooks";
 import type { RecurringPayment } from "../api/types";
 import { PairedBars, RankedBars, TrendChart } from "../components/charts";
 import { Card, Empty, ErrorNote, Spinner } from "../components/ui";
-import { amount, date, money, moneyWhole, monthLabel, relativeTime, shortDate, today } from "../lib/format";
+import { amount, date, dueIn, money, moneyWhole, monthLabel, relativeTime, shortDate, today } from "../lib/format";
 
 export function DashboardPage() {
   const { data, isPending, error } = useDashboard();
@@ -179,8 +179,7 @@ type UpcomingPayment = { key: string; name: string; detail: string; amount: numb
 
 /** When a payment is due, as plain text: bold when it's within 3 days (or late), muted otherwise. */
 function DueText({ days }: { days: number }) {
-  const text = days < 0 ? "Any day now" : days === 0 ? "Due today" : `in ${days} day${days === 1 ? "" : "s"}`;
-  return <p className={`text-xs ${days <= 3 ? "font-bold text-ink" : "text-muted"}`}>{text}</p>;
+  return <p className={`text-xs ${days <= 3 ? "font-bold text-ink" : "text-muted"}`}>{dueIn(days)}</p>;
 }
 
 /** Bills that recur monthly. Utilities vary, so they show the average of recent bills instead of the last one. */

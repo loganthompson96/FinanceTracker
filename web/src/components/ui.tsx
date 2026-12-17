@@ -124,6 +124,11 @@ export function ErrorNote({ error }: { error: unknown }) {
   );
 }
 
+/** Confirmation after an action worked, e.g. "Saved." */
+export function Success({ children }: { children: ReactNode }) {
+  return <p role="status" className="text-sm font-medium text-positive">{children}</p>;
+}
+
 export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -155,6 +160,19 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
         </div>
       )}
     </dialog>
+  );
+}
+
+/** Heads a group of cards inside a page, e.g. "Loans" on the Debts page. */
+export function SectionHeader({ title, description, actions }: { title: string; description?: ReactNode; actions?: ReactNode }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 className="display text-4xl">{title}</h2>
+        {description && <p className="mt-1 text-sm text-muted">{description}</p>}
+      </div>
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+    </div>
   );
 }
 

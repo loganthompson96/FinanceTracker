@@ -24,7 +24,6 @@ public class FinanceDbContext(DbContextOptions<FinanceDbContext> options) : DbCo
     public DbSet<CategoryRule> CategoryRules => Set<CategoryRule>();
     public DbSet<AppSetting> Settings => Set<AppSetting>();
     public DbSet<TransferReview> TransferReviews => Set<TransferReview>();
-    public DbSet<BudgetItem> BudgetItems => Set<BudgetItem>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -87,14 +86,6 @@ public class FinanceDbContext(DbContextOptions<FinanceDbContext> options) : DbCo
             e.Property(v => v.Id).ValueGeneratedNever();
             e.Property(v => v.Salt).HasMaxLength(64);
             e.Property(v => v.Check).HasMaxLength(256);
-        });
-        modelBuilder.Entity<BudgetItem>(e =>
-        {
-            e.Property(b => b.Name).HasMaxLength(120);
-            e.Property(b => b.Group).HasMaxLength(60);
-            e.Property(b => b.Category).HasMaxLength(60);
-            e.Property(b => b.Match).HasMaxLength(120);
-            e.Property(b => b.Note).HasMaxLength(500);
         });
         modelBuilder.Entity<TransferReview>(e =>
         {

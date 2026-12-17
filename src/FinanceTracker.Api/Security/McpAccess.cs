@@ -28,7 +28,7 @@ public static class McpAccess
     private static readonly string[] ReadPaths =
     [
         "/api/dashboard", "/api/accounts", "/api/transactions", "/api/categories",
-        "/api/loans", "/api/debts", "/api/budget", "/api/investments", "/api/manual-assets", "/api/insights", "/api/categorize/transactions",
+        "/api/loans", "/api/debts", "/api/investments", "/api/manual-assets", "/api/insights", "/api/categorize/transactions",
     ];
 
     /// <summary>The one write the token may make: setting categories on bank/card transactions.</summary>

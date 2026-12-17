@@ -11,9 +11,9 @@ export function TransferPrompt() {
   if (!next) return null;
 
   return (
-    <div className="mb-6 rounded-xl border border-accent/40 bg-accent/8 p-4" role="region" aria-label="Transfer question">
+    <div className="mb-6 border-l-4 border-accent bg-accent/8 p-4" role="region" aria-label="Transfer question">
       <div className="flex flex-wrap items-start gap-4">
-        <div className="rounded-full bg-accent/15 p-2 text-accent"><Bitcoin className="size-5" /></div>
+        <div className="bg-accent/15 p-2 text-accent"><Bitcoin className="size-5" /></div>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold">Was this sent to your wallet?</p>
           <p className="mt-1 text-sm text-muted">

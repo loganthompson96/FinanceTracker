@@ -1,6 +1,6 @@
 # Finance Tracker
 
-A self-hosted personal finance dashboard: bank and card accounts, brokerages, crypto exchanges and self-custody wallets in one place, with net worth history, budgets, loan payoff projections and spending insights. It's built for a single owner and is locked behind a master password that never leaves their head.
+A self-hosted personal finance dashboard: bank and card accounts, brokerages, crypto exchanges and self-custody wallets in one place, with net worth history, debt and loan payoff projections and spending insights. It's built for a single owner and is locked behind a master password that never leaves their head.
 
 **Live demo: https://logan-finance-demo.onrender.com.** It shows a fictional household's data and is read-only. It runs on Render's free plan, so the first visit can take about a minute to wake it up.
 
@@ -10,7 +10,6 @@ A self-hosted personal finance dashboard: bank and card accounts, brokerages, cr
 - **Coinbase** through the Coinbase App API with a *view-only* key
 - **Self-custody wallets**: public addresses on Ethereum, Base, Bitcoin, Solana and Dogecoin, with liquid-staking tokens valued at their redemption rate. No keys are ever involved.
 - **Loans** calculated from the terms you enter: balance projection, due dates, payoff date, amortization schedule and an extra-payment what-if
-- **Budget** pasted in as plain text ("Rent = 1850 [Housing]"), with actuals matched to transactions and due dates tied to detected paydays
 - **Insights**: net worth over time, cash flow, spending by category and merchant, recurring-bill detection, auto-categorization rules
 - **Ask Claude** about your finances through a read-only MCP server (runs locally; see below)
 
@@ -18,10 +17,8 @@ A self-hosted personal finance dashboard: bank and card accounts, brokerages, cr
 
 | | |
 |---|---|
-| ![Budget with planned and actual amounts, and what's safe to spend until payday](docs/screenshots/budget.png) | ![Investments by account with holdings and gains](docs/screenshots/investments.png) |
-| ![Debts ranked by interest rate, with card promo balances](docs/screenshots/debts.png) | ![Transactions with categories and pending charges](docs/screenshots/transactions.png) |
-
-There's a dark theme too: [dashboard in dark mode](docs/screenshots/dashboard-dark.png).
+| ![Investments by account with holdings and gains](docs/screenshots/investments.png) | ![Debts ranked by interest rate, with card promo balances](docs/screenshots/debts.png) |
+| ![Transactions with categories and pending charges](docs/screenshots/transactions.png) | ![The dashboard in the dark theme](docs/screenshots/dashboard-dark.png) |
 
 ## Stack
 
@@ -32,10 +29,10 @@ There's a dark theme too: [dashboard in dark mode](docs/screenshots/dashboard-da
 | UI | React 19, TypeScript, Vite, Tailwind CSS v4, TanStack Query, React Hook Form + Zod, Recharts |
 | Crypto | Argon2id (Konscious), HKDF, AES-256-GCM |
 | Hosting | Render (Docker) + Neon, CI on GitHub Actions |
-| Tests | xUnit v3: 120+ tests covering loan math, parsers, the vault, API security, demo mode and endpoints against a real Postgres |
+| Tests | xUnit v3: 110+ tests covering loan math, parsers, the vault, API security, demo mode and endpoints against a real Postgres |
 
 ```
-src/FinanceTracker.Core            domain model, amortization and payoff math, budget parser, categorizer (no I/O)
+src/FinanceTracker.Core            domain model, amortization and payoff math, statement parsers, categorizer (no I/O)
 src/FinanceTracker.Infrastructure  vault and crypto, EF Core and migrations, SimpleFIN/Coinbase/chain clients, sync, import, demo data
 src/FinanceTracker.Api             minimal API endpoints and security middleware; serves the built UI from wwwroot
 src/FinanceTracker.Mcp             read-only MCP server so Claude can answer questions about your data
@@ -79,7 +76,7 @@ Render redeploys on every push to `main`, and the app migrates the database as i
 
 ### Demo mode
 
-Set `Demo__Enabled=true` (the second service in `render.yaml`) and give the app **a database of its own**. On every start it wipes that database, seeds a fictional household's accounts, six months of transactions, investments, loans, a budget and a year of net worth history (all dated relative to today), and unlocks itself. Every change is refused with a 403, and lock and sync are turned off. As a guard, it won't start against a database that holds a real vault.
+Set `Demo__Enabled=true` (the second service in `render.yaml`) and give the app **a database of its own**. On every start it wipes that database, seeds a fictional household's accounts, six months of transactions, investments, loans and a year of net worth history (all dated relative to today), and unlocks itself. Every change is refused with a 403, and lock and sync are turned off. As a guard, it won't start against a database that holds a real vault.
 
 `make demo` runs the same thing locally on a throwaway Postgres at http://127.0.0.1:5099.
 
@@ -104,7 +101,7 @@ How it behaves on free plans:
 
 - **The password is the key**: the master password goes through **Argon2id** (64 MiB, 3 iterations, 4 lanes, random 16-byte salt) and HKDF to make the key that seals credentials. The database stores only the salt, the parameters and a sealed check value; opening the check is what proves the password. Wrong attempts back off exponentially per client address (so a stranger can't lock the owner out), and `/unlock` is also rate-limited per address.
 - **Credentials are sealed**: the SimpleFIN access URL, the Coinbase private key and the Etherscan key are sealed with **AES-256-GCM** (purpose-bound associated data) before they reach the database. Someone with only the database can't use them.
-- **What isn't sealed**: balances, transactions, holdings, loans and the budget are plain rows in Postgres (Neon encrypts storage at rest, and every connection uses TLS with certificate verification). Treat `DATABASE_URL` like a password.
+- **What isn't sealed**: balances, transactions, holdings and loans are plain rows in Postgres (Neon encrypts storage at rest, and every connection uses TLS with certificate verification). Treat `DATABASE_URL` like a password.
 - **Keys in memory only**: key material lives in pinned buffers that are wiped on lock. The app auto-locks after 15 minutes of inactivity (configurable), on the Lock button, and on shutdown or restart.
 - **Sessions and CSRF**: a random in-memory session token in a `__Host-` cookie that is `HttpOnly`, `Secure` and `SameSite=Strict`. Every state-changing request must also carry a custom `X-Requested-With` header, and requests whose `Origin` isn't the app's own address are rejected.
 - **Row-level security**: every table has RLS turned on with no policies, so if Neon's Data API is ever enabled it serves nothing.

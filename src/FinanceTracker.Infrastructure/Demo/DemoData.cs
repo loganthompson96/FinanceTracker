@@ -46,7 +46,6 @@ public static class DemoData
         await db.Credentials.ExecuteDeleteAsync(ct);
         await db.WalletAddresses.ExecuteDeleteAsync(ct);
         await db.CategoryRules.ExecuteDeleteAsync(ct);
-        await db.BudgetItems.ExecuteDeleteAsync(ct);
         await db.Settings.ExecuteDeleteAsync(ct);
         await db.Vault.ExecuteDeleteAsync(ct);
 
@@ -251,27 +250,6 @@ public static class DemoData
             new CategoryRule { Pattern = "QUIKFUEL", Category = "Gas" },
             new CategoryRule { Pattern = "NETFLIX", Category = "Subscriptions" });
 
-        var order = 0;
-        BudgetItem Line(string name, BudgetKind kind, decimal amount, string? category, string? match = null, string? group = null,
-            BudgetDueRule due = BudgetDueRule.None, int? dueDay = null) =>
-            new() { Name = name, Kind = kind, Amount = amount, Category = category, Match = match, Group = group, DueRule = due, DueDay = dueDay, SortOrder = order++ };
-
-        db.BudgetItems.AddRange(
-            Line("Salary", BudgetKind.Income, 5_200m, "Income", "ACME CORP PAYROLL"),
-            Line("Rent", BudgetKind.Expense, 1_850m, "Housing", due: BudgetDueRule.DayOfMonth, dueDay: 1),
-            Line("Car payment", BudgetKind.Expense, 425m, "Loan Payment", "NORTHWIND AUTO", due: BudgetDueRule.DayOfMonth, dueDay: 17),
-            Line("Student loan", BudgetKind.Expense, 260m, "Loan Payment", "EXAMPLE LOAN", due: BudgetDueRule.DayOfMonth, dueDay: 5),
-            Line("Power", BudgetKind.Expense, 100m, "Utilities", "CITY POWER", "Utilities", BudgetDueRule.DayOfMonth, 20),
-            Line("Gas & heat", BudgetKind.Expense, 60m, "Utilities", "NORTHWIND GAS", "Utilities", BudgetDueRule.DayOfMonth, 8),
-            Line("Internet", BudgetKind.Expense, 60m, "Utilities", "NETCOM", "Utilities", BudgetDueRule.DayOfMonth, 12),
-            Line("Phone", BudgetKind.Expense, 45m, "Utilities", "CLEARWAVE", "Utilities", BudgetDueRule.DayOfMonth, 17),
-            Line("Insurance", BudgetKind.Expense, 130m, "Insurance", due: BudgetDueRule.DayOfMonth, dueDay: 22),
-            Line("Groceries", BudgetKind.Expense, 550m, "Groceries"),
-            Line("Eating out", BudgetKind.Expense, 250m, "Dining"),
-            Line("Fuel", BudgetKind.Expense, 180m, "Gas"),
-            Line("Subscriptions", BudgetKind.Expense, 50m, "Subscriptions"),
-            Line("Savings", BudgetKind.Expense, 500m, "Transfer", "TRANSFER TO SAVINGS", due: BudgetDueRule.DayOfMonth, dueDay: 2),
-            Line("Investing", BudgetKind.Expense, 300m, "Investing", due: BudgetDueRule.DayOfMonth, dueDay: 16));
     }
 
     private static void AddHoldings(Account account, DateTimeOffset now, params (string Symbol, string Name, decimal Quantity, decimal Price, decimal? CostBasis)[] holdings)

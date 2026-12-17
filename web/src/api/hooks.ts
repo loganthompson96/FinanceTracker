@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./client";
 import type {
-  Account, AccountDetail, Budget, CategoryRule, Debts, Connections, Dashboard, InvestmentAccount, Loan, LoanSchedule, ManualAsset,
+  Account, AccountDetail, CategoryRule, Debts, Connections, Dashboard, InvestmentAccount, Loan, LoanSchedule, ManualAsset,
   Paged, SyncOutcome, Transaction, TransferReview, VaultStatus,
 } from "./types";
 
@@ -25,12 +25,6 @@ export const useLoanSchedule = (id: string, extra: number) =>
   useQuery({
     queryKey: [...keys.data, "loans", id, "schedule", extra],
     queryFn: () => api.get<LoanSchedule>(`/api/loans/${id}/schedule?extra=${extra}`),
-    placeholderData: (prev) => prev,
-  });
-export const useBudget = (month: string) =>
-  useQuery({
-    queryKey: [...keys.data, "budget", month],
-    queryFn: () => api.get<Budget>(`/api/budget?month=${month}`),
     placeholderData: (prev) => prev,
   });
 export const useManualAssets = () =>
@@ -92,8 +86,6 @@ export const useAnswerTransfer = () =>
     api.post<{ walletAdded: boolean; alsoResolved: number }>(`/api/transfer-reviews/${id}`, { mine }));
 
 /** Refreshes Coinbase and wallet addresses only (no SimpleFIN request). */
-export const useSyncCrypto = () => useDataMutation(() => api.post<SyncOutcome[]>("/api/sync/crypto"));
-
 export type McpAccessStatus = { supported: boolean; enabled: boolean; createdAt?: string; tokenValid: boolean; registerCommand?: string };
 export const useMcpAccess = () =>
   useQuery({ queryKey: [...keys.data, "mcp-access"], queryFn: () => api.get<McpAccessStatus>("/api/mcp-access") });

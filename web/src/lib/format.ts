@@ -41,6 +41,12 @@ export function relativeTime(value?: string) {
   return `${Math.round(hours / 24)} days ago`;
 }
 
+/** "1 account", "3 accounts"; pass the plural when it isn't just an added "s". */
+export const plural = (n: number, word: string, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
+
+/** When a payment is due, in words: "Due today", "in 3 days". Past dates are estimates running late: "Any day now". */
+export const dueIn = (days: number) => (days < 0 ? "Any day now" : days === 0 ? "Due today" : `in ${plural(days, "day")}`);
+
 export const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

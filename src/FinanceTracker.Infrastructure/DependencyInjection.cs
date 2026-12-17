@@ -32,7 +32,6 @@ public static class DependencyInjection
 
         services.AddScoped<CredentialStore>();
         services.AddScoped<SummaryService>();
-        services.AddScoped<BudgetService>();
         services.AddScoped<SyncService>();
         services.AddSingleton<IPriceService, CoinbaseRatesPriceService>();
         services.AddSingleton<Providers.Staking.StakingRateService>();

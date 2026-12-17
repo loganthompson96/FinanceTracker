@@ -8,7 +8,6 @@ import { VaultGate } from "./components/VaultGate";
 import "./index.css";
 import { AccountDetailPage } from "./pages/AccountDetail";
 import { AccountsPage } from "./pages/Accounts";
-import { BudgetPage } from "./pages/Budget";
 import { DashboardPage } from "./pages/Dashboard";
 import { InvestmentsPage } from "./pages/Investments";
 import { DebtsPage } from "./pages/Debts";
@@ -37,7 +36,6 @@ const router = createBrowserRouter([
       { path: "/accounts/:id", element: <AccountDetailPage /> },
       { path: "/transactions", element: <TransactionsPage /> },
       { path: "/investments", element: <InvestmentsPage /> },
-      { path: "/budget", element: <BudgetPage /> },
       { path: "/debts", element: <DebtsPage /> },
       { path: "/loans", element: <Navigate to="/debts" replace /> },
       { path: "/ask", element: <AskPage /> },

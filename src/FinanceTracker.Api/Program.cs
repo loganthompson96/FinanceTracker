@@ -140,7 +140,6 @@ api.MapDashboardEndpoints();
 api.MapAccountEndpoints();
 api.MapTransactionEndpoints();
 api.MapLoanEndpoints();
-api.MapBudgetEndpoints();
 api.MapDebtEndpoints();
 api.MapManualAssetEndpoints();
 api.MapConnectionEndpoints();

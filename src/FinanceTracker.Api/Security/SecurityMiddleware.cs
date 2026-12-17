@@ -66,9 +66,6 @@ public sealed class ApiGuardMiddleware(RequestDelegate next, VaultKeyHolder keys
     /// <summary>In the demo, lock and heartbeat do nothing (everyone shares one unlocked copy).</summary>
     private static readonly string[] DemoNoOps = ["/api/vault/lock", "/api/vault/heartbeat"];
 
-    /// <summary>POSTs that only read, so they work in the demo.</summary>
-    private static readonly string[] DemoReadOnlyPosts = ["/api/budget/parse"];
-
     public async Task InvokeAsync(HttpContext context)
     {
         var request = context.Request;
@@ -160,7 +157,7 @@ public sealed class ApiGuardMiddleware(RequestDelegate next, VaultKeyHolder keys
             return;
         }
 
-        if (unsafeMethod && !DemoReadOnlyPosts.Any(p => path.Equals(p, StringComparison.OrdinalIgnoreCase)))
+        if (unsafeMethod)
         {
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
             await context.Response.WriteAsJsonAsync(new { title = "This is a read-only demo with fictional data, so changes are turned off." });

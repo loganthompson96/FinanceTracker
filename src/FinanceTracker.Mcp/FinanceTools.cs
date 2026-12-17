@@ -90,20 +90,6 @@ public sealed class FinanceTools(TrackerClient client)
     [Description("Everything owed: total owed, interest per month and monthly payments; credit cards with the APR and monthly payment the user entered (null if not entered), interest per month, payoff estimate and payments made on the card lately; and all debts ranked by APR, highest first. Loan details are in list_loans.")]
     public Task<string> GetDebts(CancellationToken ct) => Call("api/debts", ct);
 
-    [McpServerTool(Name = "get_budget", ReadOnly = true, Idempotent = true, OpenWorld = false)]
-    [Description("The user's monthly budget: each line's planned amount, the actual amount that month and the average of recent full months (null when the line isn't linked to transactions), due dates and whether the next one looks paid; spending outside the budget by category; the pay schedule; and how much is safe to spend before the next payday.")]
-    public Task<string> GetBudget(
-        [Description("Month, yyyy-MM (default: this month).")] string? month = null,
-        CancellationToken ct = default)
-    {
-        if (month is not null && !DateOnly.TryParseExact(month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
-        {
-            throw new McpException("month must be yyyy-MM.");
-        }
-
-        return Call(month is null ? "api/budget" : $"api/budget?month={month}", ct);
-    }
-
     [McpServerTool(Name = "get_loan_payoff", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("Amortization for one loan, optionally with an extra monthly payment, showing payoff date, interest and months saved versus the current plan. Use list_loans for ids.")]
     public Task<string> GetLoanPayoff(

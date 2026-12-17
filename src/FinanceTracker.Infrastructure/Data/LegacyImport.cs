@@ -66,7 +66,6 @@ public static class LegacyImport
             await CopyAsync(source.CategoryRules, target, output, ct);
             await CopyAsync(source.Settings, target, output, ct);
             await CopyAsync(source.TransferReviews, target, output, ct);
-            await CopyAsync(source.BudgetItems, target, output, ct);
 
             var record = new VaultRecord { Salt = parameters.Salt, Check = VaultService.SealCheck(key) };
             record.SetParameters(parameters);

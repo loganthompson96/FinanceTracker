@@ -3,7 +3,7 @@ import { useState } from "react";
 import { api } from "../api/client";
 import { useDataMutation, useDebts } from "../api/hooks";
 import type { DebtCard } from "../api/types";
-import { Badge, Button, Card, Empty, ErrorNote, Field, Input, PageHeader, Spinner, Stat } from "../components/ui";
+import { Badge, Button, Card, Empty, ErrorNote, Field, Input, PageHeader, SectionHeader, Spinner, Stat } from "../components/ui";
 import { date, money, percent } from "../lib/format";
 import { useScrollToHash } from "../lib/scroll";
 import { LoansSection } from "./Loans";
@@ -23,7 +23,7 @@ export function DebtsPage() {
     <>
       <PageHeader title="Debts" description="Your credit cards and loans together: what you owe, what it costs each month, and what to pay down first." />
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-x-10 gap-y-8 md:grid-cols-3">
         <Card><Stat label="Total owed" value={money(totals.owed)} /></Card>
         <Card>
           <Stat
@@ -37,7 +37,7 @@ export function DebtsPage() {
       </div>
 
       {ranking.length > 0 && (
-        <Card title="Where an extra dollar saves the most" className="mt-4">
+        <Card title="Where an extra dollar saves the most" className="mt-10">
           <ol className="flex flex-col divide-y divide-line">
             {ranking.map((d, i) => (
               <li key={d.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
@@ -62,16 +62,13 @@ export function DebtsPage() {
         </Card>
       )}
 
-      <section id="credit-cards" className="mt-8">
-        <div className="mb-3">
-          <h2 className="text-base font-semibold">Credit cards</h2>
-          <p className="text-sm text-muted">Balances sync from your bank. Banks don't share the interest rate, so add it from your statement.</p>
-        </div>
+      <section id="credit-cards" className="mt-12">
+        <SectionHeader title="Credit cards" description="Balances sync from your bank. Banks don't share the interest rate, so add it from your statement." />
         {cards.length === 0 ? (
           <Empty title="No credit cards">Connect your cards in <Link to="/settings" className="text-accent underline">Settings</Link>.</Empty>
         ) : (
           <>
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
               {owing.map((c) => <CardDebt key={c.id} card={c} />)}
             </div>
             {paidOff.length > 0 && (
@@ -81,7 +78,7 @@ export function DebtsPage() {
         )}
       </section>
 
-      <div id="loans" className="mt-8">
+      <div id="loans" className="mt-12">
         <LoansSection />
       </div>
     </>
@@ -158,7 +155,7 @@ function CardDebt({ card: c }: { card: DebtCard }) {
       </form>
       <ErrorNote error={save.error} />
 
-      <div className="mt-4 flex flex-col gap-2 rounded-lg bg-raised px-3 py-2.5 text-sm">
+      <div className="mt-4 flex flex-col gap-2 bg-raised px-3 py-2.5 text-sm">
         {c.payoff ? (
           c.payoff.paysOff && c.payoff.payoffDate ? (
             <p>

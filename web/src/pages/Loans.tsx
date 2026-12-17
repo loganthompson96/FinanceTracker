@@ -7,8 +7,8 @@ import { api } from "../api/client";
 import { useDataMutation, useLoanSchedule, useLoans } from "../api/hooks";
 import type { Loan } from "../api/types";
 import { TrendChart } from "../components/charts";
-import { Badge, Button, Card, Empty, ErrorNote, Field, Input, Modal, Select, Spinner, Stat, TextArea } from "../components/ui";
-import { date, money, moneyWhole, percent, shortDate, today } from "../lib/format";
+import { Badge, Button, Card, Empty, ErrorNote, Field, Input, Modal, SectionHeader, Select, Spinner, Stat, TextArea } from "../components/ui";
+import { date, dueIn, money, moneyWhole, percent, shortDate, today } from "../lib/format";
 
 /** Loans on the Debts page. Enter the terms once; balances, due dates and payoff are calculated, assuming on-time payments. */
 export function LoansSection() {
@@ -21,17 +21,15 @@ export function LoansSection() {
 
   return (
     <section>
-      <div className="mb-3 flex items-end justify-between gap-4">
-        <div>
-          <h2 className="text-base font-semibold">Loans</h2>
-          <p className="text-sm text-muted">Balances are estimated from your terms, assuming each payment is made on time.</p>
-        </div>
-        <Button variant="primary" onClick={() => setEditing("new")}><Plus className="size-4" />Add loan</Button>
-      </div>
+      <SectionHeader
+        title="Loans"
+        description="Balances are estimated from your terms, assuming each payment is made on time."
+        actions={<Button variant="primary" onClick={() => setEditing("new")}><Plus className="size-4" />Add loan</Button>}
+      />
       {data.length === 0 ? (
         <Empty title="No loans yet">Add your car loan and each student loan with the balance from your latest statement.</Empty>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
           {data.map((l) => <LoanCard key={l.id} loan={l} onEdit={() => setEditing(l)} onView={() => setViewing(l)} />)}
         </div>
       )}
@@ -52,21 +50,21 @@ function LoanCard({ loan: l, onEdit, onView }: { loan: Loan; onEdit: () => void;
       title={<span className="flex items-center gap-2">{l.name}<Badge tone="accent">{l.kind === "Auto" ? "Auto" : l.kind === "Student" ? "Student" : "Loan"}</Badge></span>}
       action={
         <div className="flex gap-1">
-          <Button size="sm" variant="ghost" onClick={onEdit} aria-label="Edit"><Pencil className="size-3.5" /></Button>
-          <Button size="sm" variant="ghost" aria-label="Delete"
-            onClick={() => confirm(`Delete ${l.name}?`) && remove.mutate(undefined)}><Trash2 className="size-3.5" /></Button>
+          <Button size="sm" variant="ghost" onClick={onEdit} aria-label={`Edit ${l.name}`}><Pencil className="size-3.5" /></Button>
+          <Button size="sm" variant="ghost" aria-label={`Delete ${l.name}`}
+            onClick={() => confirm(`Delete "${l.name}"?`) && remove.mutate(undefined)}><Trash2 className="size-3.5" /></Button>
         </div>
       }
     >
       <div className="grid grid-cols-2 gap-4">
-        <Stat label="Balance (est.)" value={money(l.estimatedBalance)} sub={`${money(l.currentBalance)} on ${date(l.balanceAsOf)}`} />
+        <Stat label="Estimated balance" value={money(l.estimatedBalance)} sub={`${money(l.currentBalance)} on ${date(l.balanceAsOf)}`} />
         <Stat label="Next payment" value={money(l.monthlyPayment + l.extraMonthlyPayment)}
-          sub={`${date(l.nextDueDate)} · ${l.daysUntilDue === 0 ? "due today" : `in ${l.daysUntilDue} days`}`} />
+          sub={`${date(l.nextDueDate)} · ${dueIn(l.daysUntilDue)}`} />
       </div>
       {l.percentPaid != null && (
         <div className="mt-4">
           <div className="mb-1 flex justify-between text-xs text-muted"><span>Paid off</span><span className="num">{percent(l.percentPaid, 1)}</span></div>
-          <div className="h-2 rounded-full bg-raised"><div className="h-2 rounded-full bg-[var(--series-3)]" style={{ width: `${l.percentPaid}%` }} /></div>
+          <div className="h-2 bg-raised"><div className="h-2 bg-[var(--series-3)]" style={{ width: `${l.percentPaid}%` }} /></div>
         </div>
       )}
       <dl className="mt-4 grid grid-cols-3 gap-3 text-sm">
@@ -78,7 +76,7 @@ function LoanCard({ loan: l, onEdit, onView }: { loan: Loan; onEdit: () => void;
         <div><dt className="text-xs text-muted">Toward principal</dt><dd className="num font-medium">{l.nextPayment ? money(l.nextPayment.principal) : "—"}</dd></div>
       </dl>
       {l.warning && (
-        <p className="mt-3 flex items-start gap-2 rounded-lg bg-warn/10 px-3 py-2 text-xs text-warn"><AlertTriangle className="size-4 shrink-0" />{l.warning}</p>
+        <p className="mt-3 flex items-start gap-2 border-l-4 border-warn bg-warn/10 px-3 py-2 text-xs text-warn"><AlertTriangle className="size-4 shrink-0" />{l.warning}</p>
       )}
       <ErrorNote error={remove.error} />
       <Button className="mt-4 w-full" onClick={onView}>Payoff schedule & what-if</Button>
@@ -107,9 +105,9 @@ function LoanDetail({ loan }: { loan: Loan }) {
         <Stat label="Interest saved" value={moneyWhole(data.interestSaved)} tone={data.interestSaved > 0 ? "good" : undefined} />
         <Stat label="Months saved" value={data.monthsSaved} tone={data.monthsSaved > 0 ? "good" : undefined} />
       </div>
-      {data.withExtra.warning && <p className="rounded-lg bg-warn/10 px-3 py-2 text-sm text-warn">{data.withExtra.warning}</p>}
+      {data.withExtra.warning && <p className="border-l-4 border-warn bg-warn/10 px-3 py-2 text-sm text-warn">{data.withExtra.warning}</p>}
       {data.schedule.length > 0 && <TrendChart data={chart} x="date" y="balance" name="Remaining balance" xFormatter={shortDate} height={200} />}
-      <div className="max-h-80 overflow-auto rounded-lg border border-line">
+      <div className="max-h-80 overflow-auto border border-line">
         <table className="w-full text-sm">
           <thead className="sticky top-0 bg-card">
             <tr className="border-b border-line text-left text-xs text-muted">
