@@ -1,0 +1,22 @@
+# Changelog
+
+## 2026-12-16
+
+### Added
+- **Demo mode** (`Demo__Enabled=true`): seeds a fictional household on every start, unlocks itself and refuses all changes. It runs as a second Render service at https://logan-finance-demo.onrender.com, and locally with `make demo`.
+- Screenshots in the README, an MIT license and a public-facing README.
+- Vested stock and other manual assets can be added and updated from a section on **Investments**. Before this, the page that did it had no route.
+- Settings shows the exact `claude mcp add` command for the machine the app runs on.
+
+### Changed
+- **Settings** uses one layout for every connection: status and **Sync now** in the card header, then the explanation, last sync, the form, and what the last sync did. Buttons read Connect, Replace and Disconnect for every source, every field has a label, and saves confirm when they work.
+- Card spacing, section headings and square corners are the same on every page. Due dates and counts use the same wording everywhere ("in 1 day", "3 new transactions").
+- Unlock backoff is tracked per client address, so someone else's wrong guesses can't lock the owner out.
+- When hosted, the app accepts requests only from its own public address. Localhost origins are refused.
+
+### Removed
+- **Budget**: the page, API, plain-text budget parser, the `get_budget` MCP tool and the `BudgetItems` table (migration `RemoveBudget`).
+- The separate **Sync crypto** button on Investments. **Sync now** in the header covers it.
+
+### Fixed
+- Disconnecting SimpleFIN asked a question whose Cancel button was supposed to keep the data but did nothing. Disconnect now asks the same clear question for every source.

@@ -92,10 +92,17 @@ How it behaves on free plans:
 |---|---|
 | Banks, cards, brokerages | Create a SimpleFIN Bridge account (about $15/yr) and link each institution there. Then *Create setup token* and paste it into **Settings → SimpleFIN**. Syncs every 6 hours (SimpleFIN allows about 24 requests a day). |
 | Coinbase | [CDP portal](https://portal.cdp.coinbase.com/access/api) → create a **Secret API key** with signature algorithm **ECDSA** and **View** permission only. Paste the JSON into **Settings → Coinbase**. |
-| Wallets | **Settings → Coinbase Wallet (self-custody)** → add each public address. Ethereum and Base use the same address, so add it once per chain. An optional free Etherscan key enables ETH/Base transaction history. |
-| Loans | **Loans** page: enter the balance from a statement, APR, monthly payment and due day. The app projects the balance forward, assuming on-time payments. |
-| Vested stock | **Vested stock** page: enter the dollar value and update it when it changes. |
+| Wallets | **Settings → Wallets (self-custody)** → add each public address. Ethereum and Base use the same address, so add it once per chain. An optional free Etherscan key enables ETH/Base transaction history. |
+| Loans | **Debts → Loans**: enter the balance from a statement, APR, monthly payment and due day. The app projects the balance forward, assuming on-time payments. |
+| Vested stock | **Investments → Vested stock & other assets**: enter the dollar value and update it when it changes. Each update is kept as history. |
 | Anything else | Create a manual account, then import CSV/OFX/QFX statements in Settings. Re-imports are de-duplicated. |
+
+### Syncing
+
+- **Sync now** in the header refreshes everything. It skips SimpleFIN if it synced in the last 15 minutes, to stay inside its daily quota.
+- Each connection in **Settings** (SimpleFIN, Coinbase, wallets) has its own **Sync now** in its card header. SimpleFIN's runs even inside the 15-minute window; Coinbase and wallets refresh together.
+- In the background, while the app is unlocked, it syncs SimpleFIN every 6 hours and Coinbase and wallets every hour.
+- **Disconnect** removes that source's accounts and transactions as well.
 
 ## Security model
 
@@ -132,6 +139,10 @@ The token can make GET requests for balances, transactions, holdings, loans and 
 - Bitcoin is tracked per address (no xpub).
 - Wallets value only well-known tokens (USDC, USDT, DAI, WETH, WBTC/cbBTC, staked ETH, LINK, UNI, SHIB, PEPE, JUP, BONK). Others are listed without a value.
 - Solana history shows SOL movements only. Token balances are always current.
+
+## Changes
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
