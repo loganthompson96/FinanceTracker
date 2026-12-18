@@ -76,7 +76,7 @@ Render redeploys on every push to `main`, and the app migrates the database as i
 
 ### Demo mode
 
-Set `Demo__Enabled=true` (the second service in `render.yaml`) and give the app **a database of its own**. On every start it wipes that database, seeds a fictional household's accounts, six months of transactions, investments, loans and a year of net worth history (all dated relative to today), and unlocks itself. Every change is refused with a 403, and lock and sync are turned off. As a guard, it won't start against a database that holds a real vault.
+Set `Demo__Enabled=true` (the second service in `render.yaml`) and give the app **a database of its own**. On every start it wipes that database, seeds a fictional household's accounts, six months of transactions, investments, loans and a year of net worth history (all dated relative to today), and unlocks itself. Every change is refused with a 403, and lock and sync are turned off. The **Ask** page answers five example questions, worked out in the browser from the demo's own data with the same read-only endpoints Claude's tools use, since live answers need Claude Code on the owner's Mac. As a guard, it won't start against a database that holds a real vault.
 
 `make demo` runs the same thing locally on a throwaway Postgres at http://127.0.0.1:5099.
 

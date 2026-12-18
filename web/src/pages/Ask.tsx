@@ -5,19 +5,16 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { api } from "../api/client";
 import { Button, ErrorNote, PageHeader, Spinner } from "../components/ui";
-import { useSetMcpAccess } from "../api/hooks";
+import { useSetMcpAccess, useVaultStatus } from "../api/hooks";
 import { loadConversation, saveConversation, useChatStatus, type ChatReply, type ChatStatus, type Turn } from "../lib/chat";
+import { DEMO_EXAMPLES, demoAnswer } from "../lib/demoChat";
 
-const SUGGESTIONS = [
-  "How much did I spend last month, by category?",
-  "What's my net worth, and how has it changed this year?",
-  "What were my 10 biggest purchases in the last 30 days?",
-  "When will my car be paid off if I pay $100 extra a month?",
-  "How much of my net worth is in crypto?",
-];
+/** The same questions the demo answers, so a real install and the demo suggest the same things. */
+const SUGGESTIONS = DEMO_EXAMPLES.map((e) => e.question);
 
 const TOOL_LABELS: Record<string, string> = {
   get_overview: "overview",
+  get_net_worth_history: "net worth history",
   list_accounts: "accounts",
   search_transactions: "transactions",
   get_spending: "spending",
@@ -28,6 +25,7 @@ const TOOL_LABELS: Record<string, string> = {
 };
 
 export function AskPage() {
+  const demo = useVaultStatus().data?.demo ?? false;
   const { data: status, isPending: statusPending } = useChatStatus();
   const [turns, setTurns] = useState<Turn[]>(loadConversation);
   const [draft, setDraft] = useState("");
@@ -35,7 +33,9 @@ export function AskPage() {
 
   const ask = useMutation({
     mutationFn: (history: Turn[]) =>
-      api.post<ChatReply>("/api/chat", { messages: history.slice(-40).map(({ role, content }) => ({ role, content })) }),
+      demo
+        ? demoAnswer(history.at(-1)!.content)
+        : api.post<ChatReply>("/api/chat", { messages: history.slice(-40).map(({ role, content }) => ({ role, content })) }),
     onSuccess: (reply, history) => update([...history, { role: "assistant", content: reply.answer, tools: reply.toolsUsed }]),
   });
 
@@ -44,7 +44,10 @@ export function AskPage() {
     setTurns(next);
   }
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), [turns.length, ask.isPending]);
+  // Braces matter: newer browsers return a Promise from scrollIntoView, and React would call it as a cleanup.
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [turns.length, ask.isPending]);
 
   function send(text: string) {
     const question = text.trim();
@@ -67,36 +70,34 @@ export function AskPage() {
     }
   }
 
-  if (statusPending) return <Spinner />;
+  if (statusPending && !demo) return <Spinner />;
 
   return (
     <div className="flex min-h-[calc(100vh-6rem)] flex-col">
       <PageHeader
         title="Ask"
-        description="Ask Claude about your accounts, spending, investments and loans. Uses your Claude subscription through Claude Code."
+        description={demo
+          ? "Example answers, worked out from this demo's data. In your own copy, Ask runs Claude Code on your Mac and answers any question."
+          : "Ask Claude about your accounts, spending, investments and loans. Uses your Claude subscription through Claude Code."}
         actions={turns.length > 0 && (
           <Button onClick={() => { update([]); ask.reset(); }} disabled={ask.isPending}><Eraser className="size-4" />New conversation</Button>
         )}
       />
 
-      {!status?.ready ? (
-        <SetupChecklist status={status} />      ) : (
+      {!status?.ready && !demo ? (
+        <SetupChecklist status={status} />
+      ) : (
         <>
           <div className="flex-1 space-y-5 pb-4" aria-live="polite">
             {turns.length === 0 && (
               <div className="border-2 border-ink/15 bg-card p-6">
                 <div className="flex items-center gap-2 text-sm font-medium"><Sparkles className="size-4 text-accent" />Try asking</div>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {SUGGESTIONS.map((s) => (
-                    <button key={s} type="button" onClick={() => send(s)}
-                      className="border-2 border-ink/25 bg-surface px-3 py-1.5 text-left text-sm font-medium hover:border-ink hover:bg-highlight hover:text-on-highlight">
-                      {s}
-                    </button>
-                  ))}
-                </div>
+                <Suggestions questions={SUGGESTIONS} onPick={send} disabled={ask.isPending} />
                 <p className="mt-4 text-xs text-muted">
-                  Claude reads your data through read-only lookups; it can't change anything, open files or run commands. Questions and the
-                  figures it looks up are sent to Anthropic and count toward your Claude plan's usage. Answers take 10-30 seconds.
+                  {demo
+                    ? "Each answer is computed from the demo's fictional data with the same read-only lookups Claude uses, so you can see what Ask does."
+                    : <>Claude reads your data through read-only lookups; it can't change anything, open files or run commands. Questions and the
+                      figures it looks up are sent to Anthropic and count toward your Claude plan's usage. Answers take 10-30 seconds.</>}
                 </p>
               </div>
             )}
@@ -132,6 +133,14 @@ export function AskPage() {
             <div ref={endRef} />
           </div>
 
+          {demo ? (
+            turns.length > 0 && (
+              <div className="sticky bottom-0 -mx-1 border-t-2 border-ink/15 bg-surface px-1 pb-2 pt-3">
+                <p className="text-sm font-semibold">Ask another example</p>
+                <Suggestions questions={SUGGESTIONS.filter((q) => !turns.some((t) => t.role === "user" && t.content === q))} onPick={send} disabled={ask.isPending} />
+              </div>
+            )
+          ) : (
           <form onSubmit={onSubmit} className="sticky bottom-0 -mx-1 bg-surface px-1 pb-2 pt-2">
             <div className="flex items-end gap-2 border-2 border-ink/25 bg-card p-2 focus-within:border-accent">
               <label htmlFor="ask-input" className="sr-only">Question</label>
@@ -149,8 +158,23 @@ export function AskPage() {
             </div>
             <p className="mt-1 px-2 text-xs text-muted">Enter to send, Shift+Enter for a new line. Answers can be wrong; check important numbers.</p>
           </form>
+          )}
         </>
       )}
+    </div>
+  );
+}
+
+function Suggestions({ questions, onPick, disabled }: { questions: string[]; onPick: (q: string) => void; disabled?: boolean }) {
+  if (questions.length === 0) return <p className="mt-2 text-sm text-muted">That's every example. Start a new conversation to see them again.</p>;
+  return (
+    <div className="mt-3 flex flex-wrap gap-2">
+      {questions.map((q) => (
+        <button key={q} type="button" onClick={() => onPick(q)} disabled={disabled}
+          className="border-2 border-ink/25 bg-surface px-3 py-1.5 text-left text-sm font-medium hover:border-ink hover:bg-highlight hover:text-on-highlight disabled:opacity-50">
+          {q}
+        </button>
+      ))}
     </div>
   );
 }

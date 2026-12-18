@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-17
+
+### Added
+- **Ask in the demo**: five example questions (spending by category, net worth this year, biggest purchases, car payoff with extra payments, crypto share), each answered from the demo's live data and listing the tools Claude would use.
+
+### Fixed
+- The Ask page crashed in newer Chrome after the first answer: `scrollIntoView` now returns a Promise, which React tried to run as an effect cleanup.
+
 ## 2026-12-16
 
 ### Added
