@@ -87,9 +87,9 @@ function FbtcRow({ account: a }: { account: Account }) {
   return (
     <li className={`flex items-center justify-between gap-4 py-3 ${a.isHidden ? "opacity-50" : ""}`}>
       <Link to={`/accounts/${a.id}`} className="min-w-0 flex-1 hover:underline">
-        <p className="truncate text-sm font-medium">Bitcoin in {a.name}</p>
+        <p className="truncate text-sm font-medium">Bitcoin in {a.institution?.replace(/ Investments$/i, "") ?? a.name}</p>
         <p className="text-xs text-muted">
-          ≈ {btc(a.btcAmount)} · {quantity(a.fbtcShares)} FBTC shares · updated {relativeTime(a.balanceAsOf)}
+          {a.name} · ≈ {btc(a.btcAmount)} · {quantity(a.fbtcShares)} FBTC shares · updated {relativeTime(a.balanceAsOf)}
         </p>
       </Link>
       <div className="flex items-center gap-3">
