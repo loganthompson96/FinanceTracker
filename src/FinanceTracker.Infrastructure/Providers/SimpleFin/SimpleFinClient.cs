@@ -225,6 +225,11 @@ public sealed class SimpleFinClient(HttpClient http)
 
     internal static AccountType InferType(string? name, string? institution, decimal balance, bool hasHoldings)
     {
+        if (RobinhoodCrypto.Matches(name, institution))
+        {
+            return AccountType.CryptoExchange;
+        }
+
         var text = $"{name} {institution}".ToUpperInvariant();
         if (hasHoldings || text.Contains("ROBINHOOD", StringComparison.Ordinal) || text.Contains("BROKERAGE", StringComparison.Ordinal)
             || text.Contains("INDIVIDUAL", StringComparison.Ordinal))

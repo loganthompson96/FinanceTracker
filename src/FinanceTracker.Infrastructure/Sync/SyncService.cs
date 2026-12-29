@@ -60,7 +60,31 @@ public sealed class SyncService(
 
         // First sync pulls 90 days; later syncs re-pull two weeks to catch pending -> posted changes.
         var start = credential.LastSyncAt is { } prev ? prev.AddDays(-14) : now.AddDays(-90);
-        return await RunAsync(source, credential, () => simpleFin.FetchAsync(accessUrl, start, ct), ct);
+        return await RunAsync(source, credential, async () => await WithRobinhoodBitcoinAsync(await simpleFin.FetchAsync(accessUrl, start, ct), ct), ct);
+    }
+
+    private async Task<ProviderResult> WithRobinhoodBitcoinAsync(ProviderResult result, CancellationToken ct)
+    {
+        if (!result.Accounts.Any(a => RobinhoodCrypto.Matches(a.Name, a.Institution)))
+        {
+            return result;
+        }
+
+        decimal? btcPrice;
+        try
+        {
+            btcPrice = (await prices.GetUsdPricesAsync(ct)).TryGetValue(BitcoinHoldings.Symbol, out var p) ? p : null;
+        }
+        catch (Exception ex) when (ProviderErrors.IsRecoverable(ex))
+        {
+            // Without a live price, use the one from the last sync so the bitcoin doesn't drop out of the total.
+            logger.LogWarning("Price lookup failed: {Error}", ex.GetType().Name);
+            btcPrice = await db.Holdings.AsNoTracking().Where(h => h.Symbol == BitcoinHoldings.Symbol && h.Price != null
+                    && (h.Account!.Type == AccountType.CryptoExchange || h.Account.Type == AccountType.CryptoWallet))
+                .OrderByDescending(h => h.AsOf).Select(h => h.Price).FirstOrDefaultAsync(ct);
+        }
+
+        return result with { Accounts = result.Accounts.Select(a => RobinhoodCrypto.WithBitcoin(a, btcPrice)).ToList() };
     }
 
     public async Task<SyncOutcome> SyncCoinbaseAsync(CancellationToken ct)
@@ -299,6 +323,12 @@ public sealed class SyncService(
                     IncludePending = Account.SupportsPending(pa.Type),
                 };
                 db.Accounts.Add(account);
+            }
+
+            // Robinhood's crypto account used to be detected as a brokerage; move it to crypto.
+            if (account.Type == AccountType.Brokerage && RobinhoodCrypto.Matches(pa.Name, pa.Institution))
+            {
+                account.Type = pa.Type;
             }
 
             account.Institution = pa.Institution ?? account.Institution;

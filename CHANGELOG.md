@@ -7,6 +7,7 @@
 
 ### Changed
 - FBTC held in a brokerage or retirement account is shown as BTC in the Crypto section and counts as Crypto, not Brokerage or Retirement, in the dashboard's breakdown. Net worth is unchanged.
+- Robinhood's crypto account is under Crypto instead of Investments, from the next SimpleFIN sync. When only a dollar balance comes through, it counts as bitcoin at the current price.
 
 ## 2026-12-17
 

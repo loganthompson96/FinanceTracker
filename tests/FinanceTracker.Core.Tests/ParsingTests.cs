@@ -72,6 +72,8 @@ public class ParsingTests
     [InlineData("Total Checking ...9876", "Example Bank", 1500, AccountType.Checking)]
     [InlineData("Individual", "Example Brokerage", 2500, AccountType.Brokerage)]
     [InlineData("Roth IRA", "Example Investments", 9000, AccountType.Retirement)]
+    [InlineData("Robinhood Crypto", "Robinhood", 500, AccountType.CryptoExchange)]
+    [InlineData("Robinhood individual", "Robinhood", 500, AccountType.Brokerage)]
     [InlineData("Venture", "Example Bank", -40, AccountType.CreditCard)]
     public void SimpleFin_account_type_inference(string name, string institution, decimal balance, AccountType expected)
     {
