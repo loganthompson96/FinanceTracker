@@ -33,7 +33,7 @@ public sealed class FinanceTools(TrackerClient client)
     }
 
     [McpServerTool(Name = "list_accounts", ReadOnly = true, Idempotent = true, OpenWorld = false)]
-    [Description("All accounts (checking, savings, credit cards, brokerage, retirement, crypto, loans, vested stock) with current balances and when they last synced.")]
+    [Description("All accounts (checking, savings, credit cards, brokerage, retirement, crypto, loans, vested stock) with current balances and when they last synced. btcAmount is the bitcoin each account holds; FBTC shares in a brokerage or retirement account count as bitcoin, and get_overview counts their value (fbtcValue) as Crypto.")]
     public Task<string> ListAccounts(CancellationToken ct) => Call("api/accounts", ct);
 
     [McpServerTool(Name = "search_transactions", ReadOnly = true, Idempotent = true, OpenWorld = false)]
@@ -79,7 +79,7 @@ public sealed class FinanceTools(TrackerClient client)
     public Task<string> ListCategories(CancellationToken ct) => Call("api/categories", ct);
 
     [McpServerTool(Name = "get_investments", ReadOnly = true, Idempotent = true, OpenWorld = false)]
-    [Description("Holdings in brokerage, retirement, Coinbase and self-custody wallet accounts (symbol, quantity, price, value, staked ETH equivalent) plus manually entered vested stock.")]
+    [Description("Holdings in brokerage, retirement, Coinbase and self-custody wallet accounts (symbol, quantity, price, value, staked ETH equivalent, bitcoin equivalent of FBTC shares) plus manually entered vested stock.")]
     public Task<string> GetInvestments(CancellationToken ct) => Call("api/investments", ct);
 
     [McpServerTool(Name = "list_loans", ReadOnly = true, Idempotent = true, OpenWorld = false)]

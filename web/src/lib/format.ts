@@ -15,6 +15,9 @@ export function amount(n: number, currency: string) {
 
 export const quantity = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: n >= 1 ? 4 : 8 });
 
+/** A bitcoin amount to the satoshi. */
+export const btc = (n: number) => `${n.toLocaleString("en-US", { maximumFractionDigits: 8 })} BTC`;
+
 export const percent = (n: number | undefined | null, digits = 2) => (n == null ? "—" : `${n.toFixed(digits)}%`);
 
 /** Parses a yyyy-MM-dd date as a local calendar date (avoids the UTC off-by-one). */

@@ -99,12 +99,16 @@ async function cryptoShare() {
   const [d, investments] = await Promise.all([api.get<Dashboard>("/api/dashboard"), api.get<InvestmentAccount[]>("/api/investments")]);
   const crypto = d.netWorth.breakdown.find((b) => b.category === "Crypto")?.assets ?? 0;
   const accounts = investments.filter((a) => a.type === "CryptoExchange" || a.type === "CryptoWallet");
-  const holdings = accounts.flatMap((a) => a.holdings.map((h) => ({ ...h, account: a.name })))
+  // FBTC sits in a brokerage account but counts as crypto, so the breakdown's total includes it.
+  const fbtc = investments.filter((a) => a.type === "Brokerage" || a.type === "Retirement")
+    .flatMap((a) => a.holdings.filter((h) => h.underlyingSymbol === "BTC").map((h) => ({ ...h, account: a.name })));
+  const holdings = accounts.flatMap((a) => a.holdings.map((h) => ({ ...h, account: a.name }))).concat(fbtc)
     .filter((h) => (h.value ?? 0) > 0).sort((a, b) => (b.value ?? 0) - (a.value ?? 0)).slice(0, 5);
   return [
     `You hold **${money(crypto)}** in crypto: ${share(crypto, d.netWorth.netWorth)} of your net worth, or ${share(crypto, d.netWorth.assets)} of everything you own.`,
     "",
     ...accounts.map((a) => `- ${a.name}: ${money(a.balance)}`),
+    ...fbtc.map((h) => `- FBTC in ${h.account}: ${money(h.value)}`),
     ...(holdings.length ? ["", "**Largest positions**", "", "| Asset | Account | Value |", "|---|---|---:|",
       ...holdings.map((h) => `| ${h.symbol} | ${h.account} | ${money(h.value)} |`)] : []),
     "",

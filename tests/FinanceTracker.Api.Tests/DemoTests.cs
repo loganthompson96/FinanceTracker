@@ -58,6 +58,29 @@ public sealed class DemoTests(DemoFactory factory) : IClassFixture<DemoFactory>
         Assert.True(dashboard.GetProperty("history").GetArrayLength() > 300);
     }
 
+    [Fact]
+    public async Task Fbtc_counts_as_crypto_and_as_bitcoin()
+    {
+        var client = Client();
+        var accounts = (await client.GetFromJsonAsync<JsonElement>("/api/accounts", Ct)).EnumerateArray().ToList();
+        var brokerage = accounts.Single(a => a.GetProperty("name").GetString() == "Individual");
+        var fbtc = brokerage.GetProperty("fbtcValue").GetDecimal();
+        Assert.Equal(3_380m, fbtc);
+        Assert.InRange(brokerage.GetProperty("btcAmount").GetDecimal(), 0.034m, 0.035m);
+
+        var netWorth = (await client.GetFromJsonAsync<JsonElement>("/api/dashboard", Ct)).GetProperty("netWorth");
+        decimal Bucket(string name) => netWorth.GetProperty("breakdown").EnumerateArray()
+            .Single(b => b.GetProperty("category").GetString() == name).GetProperty("assets").GetDecimal();
+        decimal Balances(string type) => accounts.Where(a => a.GetProperty("type").GetString() == type).Sum(a => a.GetProperty("balance").GetDecimal());
+        Assert.Equal(Balances("Brokerage") - fbtc, Bucket("Brokerage"));
+        Assert.Equal(Balances("CryptoExchange") + Balances("CryptoWallet") + fbtc, Bucket("Crypto"));
+
+        var investments = await client.GetFromJsonAsync<JsonElement>("/api/investments", Ct);
+        var holding = investments.EnumerateArray().SelectMany(a => a.GetProperty("holdings").EnumerateArray())
+            .Single(h => h.GetProperty("symbol").GetString() == "FBTC");
+        Assert.Equal("BTC", holding.GetProperty("underlyingSymbol").GetString());
+    }
+
     [Theory]
     [InlineData("POST", "/api/accounts")]
     [InlineData("POST", "/api/sync")]

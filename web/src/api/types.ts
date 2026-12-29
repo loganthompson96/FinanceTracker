@@ -38,6 +38,11 @@ export type Account = {
   balanceAsOf?: string;
   isHidden: boolean;
   holdingCount: number;
+  /** Bitcoin held here: BTC, wrapped BTC and the bitcoin behind any FBTC shares. */
+  btcAmount: number;
+  /** FBTC in a brokerage or retirement account. Included in `balance`, but shown and counted as crypto. */
+  fbtcShares: number;
+  fbtcValue: number;
   transactionCount: number;
 };
 
@@ -48,12 +53,12 @@ export type Holding = {
   price?: number;
   value?: number;
   costBasis?: number;
-  /** Set for staking tokens: the asset they represent (e.g. "ETH") and how much of it. */
+  /** Set for staking tokens and FBTC: the asset they represent (e.g. "ETH", "BTC") and how much of it. */
   underlyingSymbol?: string;
   underlyingQuantity?: number;
 };
 
-export type AccountDetail = Omit<Account, "holdingCount" | "transactionCount"> & {
+export type AccountDetail = Omit<Account, "holdingCount" | "transactionCount" | "btcAmount" | "fbtcShares" | "fbtcValue"> & {
   holdings: Holding[];
   history: { date: string; balance: number }[];
 };

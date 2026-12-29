@@ -27,7 +27,7 @@ public sealed class SummaryService(FinanceDbContext db, TimeProvider time)
 
     public async Task<NetWorthSummary> GetNetWorthAsync(CancellationToken ct)
     {
-        var accounts = await db.Accounts.AsNoTracking().Where(a => !a.IsHidden).ToListAsync(ct);
+        var accounts = await db.Accounts.AsNoTracking().Include(a => a.Holdings).Where(a => !a.IsHidden).ToListAsync(ct);
         var loans = await db.Loans.AsNoTracking().ToListAsync(ct);
         var manual = await db.ManualAssets.AsNoTracking().ToListAsync(ct);
 
@@ -40,7 +40,9 @@ public sealed class SummaryService(FinanceDbContext db, TimeProvider time)
 
         foreach (var a in accounts)
         {
-            Add(BucketFor(a.Type), a.Balance);
+            var fbtc = BitcoinHoldings.FbtcValue(a);
+            Add(BucketFor(a.Type), a.Balance - fbtc);
+            if (fbtc > 0m) Add("Crypto", fbtc);
         }
 
         foreach (var l in loans)

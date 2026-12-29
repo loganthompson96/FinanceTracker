@@ -108,7 +108,8 @@ public static class DemoData
         var brokerage = Bank("Individual", "Summit Brokerage", AccountType.Brokerage, 0m, "6620");
         AddHoldings(brokerage, now,
             ("VOO", "Vanguard S&P 500 ETF", 18m, 545.20m, 7_900m), ("VTI", "Vanguard Total Stock Market ETF", 25m, 290.10m, 6_100m),
-            ("AAPL", "Apple Inc.", 15m, 232.40m, 2_600m), ("MSFT", "Microsoft Corp.", 8m, 445.75m, 3_000m), ("NVDA", "NVIDIA Corp.", 20m, 138.30m, 1_200m));
+            ("AAPL", "Apple Inc.", 15m, 232.40m, 2_600m), ("MSFT", "Microsoft Corp.", 8m, 445.75m, 3_000m), ("NVDA", "NVIDIA Corp.", 20m, 138.30m, 1_200m),
+            ("FBTC", "Fidelity Wise Origin Bitcoin Fund", 40m, 84.50m, 2_700m));
         var roth = Bank("Roth IRA", "Summit Brokerage", AccountType.Retirement, 0m, "6688");
         AddHoldings(roth, now,
             ("VTI", "Vanguard Total Stock Market ETF", 40m, 290.10m, 9_800m), ("VXUS", "Vanguard Total International Stock ETF", 60m, 63.05m, 3_500m),

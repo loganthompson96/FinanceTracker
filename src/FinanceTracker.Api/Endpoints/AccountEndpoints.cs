@@ -1,6 +1,8 @@
 using System.ComponentModel.DataAnnotations;
+using FinanceTracker.Core;
 using FinanceTracker.Core.Domain;
 using FinanceTracker.Infrastructure.Data;
+using FinanceTracker.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace FinanceTracker.Api.Endpoints;
@@ -34,7 +36,7 @@ public static class AccountEndpoints
 
         group.MapGet("/", ListAsync);
 
-        group.MapGet("/{id:guid}", async (Guid id, FinanceDbContext db, CancellationToken ct) =>
+        group.MapGet("/{id:guid}", async (Guid id, FinanceDbContext db, SummaryService summary, CancellationToken ct) =>
         {
             var account = await db.Accounts.AsNoTracking().Include(a => a.Holdings).SingleOrDefaultAsync(a => a.Id == id, ct);
             if (account is null)
@@ -49,8 +51,7 @@ public static class AccountEndpoints
                 account.Id, account.Name, account.Institution, account.Type, account.Source, account.Mask, account.Currency,
                 account.Balance, account.PostedBalance, account.AvailableBalance, account.PendingAmount, account.IncludePending,
                 account.BalanceAsOf, account.IsHidden,
-                Holdings = account.Holdings.OrderByDescending(h => h.Value ?? 0m)
-                    .Select(h => new { h.Symbol, h.Name, h.Quantity, h.Price, h.Value, h.CostBasis, h.UnderlyingSymbol, h.UnderlyingQuantity }),
+                Holdings = HoldingView.ListFor(account, summary.Today),
                 History = history,
             });
         });
@@ -108,7 +109,7 @@ public static class AccountEndpoints
             await db.Accounts.Where(a => a.Id == id).ExecuteDeleteAsync(ct) > 0 ? Results.NoContent() : Results.NotFound());
     }
 
-    internal static async Task<IEnumerable<object>> ListAsync(FinanceDbContext db, CancellationToken ct)
+    internal static async Task<IEnumerable<object>> ListAsync(FinanceDbContext db, SummaryService summary, CancellationToken ct)
     {
         var accounts = await db.Accounts.AsNoTracking().Include(a => a.Holdings).OrderBy(a => a.Institution).ThenBy(a => a.Name).ToListAsync(ct);
         var counts = await db.Transactions.AsNoTracking().GroupBy(t => t.AccountId)
@@ -118,6 +119,9 @@ public static class AccountEndpoints
             a.Id, a.Name, a.Institution, a.Type, a.Source, a.Mask, a.Currency, a.Balance, a.PostedBalance, a.AvailableBalance, a.PendingAmount,
             a.IncludePending, a.BalanceAsOf, a.IsHidden,
             HoldingCount = a.Holdings.Count,
+            BtcAmount = a.Holdings.Sum(h => BitcoinHoldings.BtcAmount(a.Type, h, summary.Today) ?? 0m),
+            FbtcShares = a.Holdings.Where(h => BitcoinHoldings.IsFbtc(a.Type, h)).Sum(h => h.Quantity),
+            FbtcValue = BitcoinHoldings.FbtcValue(a),
             TransactionCount = counts.GetValueOrDefault(a.Id),
         }).ToList();
     }

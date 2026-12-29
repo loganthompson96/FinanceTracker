@@ -88,7 +88,7 @@ public static class ManualAssetEndpoints
         api.MapGet("/investments", InvestmentsAsync);
     }
 
-    internal static async Task<IEnumerable<object>> InvestmentsAsync(FinanceDbContext db, CancellationToken ct)
+    internal static async Task<IEnumerable<object>> InvestmentsAsync(FinanceDbContext db, SummaryService summary, CancellationToken ct)
     {
         AccountType[] types = [AccountType.Brokerage, AccountType.Retirement, AccountType.CryptoExchange, AccountType.CryptoWallet, AccountType.Equity];
         var accounts = await db.Accounts.AsNoTracking().Include(a => a.Holdings)
@@ -96,8 +96,7 @@ public static class ManualAssetEndpoints
         return accounts.OrderByDescending(a => a.Balance).Select(a => (object)new
         {
             a.Id, a.Name, a.Institution, a.Type, a.Source, a.Balance, a.BalanceAsOf,
-            Holdings = a.Holdings.OrderByDescending(h => h.Value ?? 0m)
-                .Select(h => new { h.Symbol, h.Name, h.Quantity, h.Price, h.Value, h.CostBasis, h.UnderlyingSymbol, h.UnderlyingQuantity }).ToList(),
+            Holdings = HoldingView.ListFor(a, summary.Today),
         }).ToList();
     }
 

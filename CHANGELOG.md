@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-29
+
+### Added
+- **Total bitcoin** in the Crypto section of Accounts: BTC, wrapped BTC and the bitcoin behind FBTC shares.
+
+### Changed
+- FBTC held in a brokerage or retirement account is shown as BTC in the Crypto section and counts as Crypto, not Brokerage or Retirement, in the dashboard's breakdown. Net worth is unchanged.
+
 ## 2026-12-17
 
 ### Added

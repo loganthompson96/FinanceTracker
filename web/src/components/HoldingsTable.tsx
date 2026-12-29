@@ -41,7 +41,7 @@ export function HoldingsTable({ holdings, limit }: { holdings: Holding[]; limit?
                     <p className="font-medium">{h.symbol}</p>
                     {h.name && h.name !== h.symbol && <p className="text-xs text-muted">{h.name}</p>}
                     {h.underlyingQuantity != null && (
-                      <p className="num text-xs font-medium text-accent">≈ {quantity(h.underlyingQuantity)} {h.underlyingSymbol} staked</p>
+                      <p className="num text-xs font-medium text-accent">≈ {quantity(h.underlyingQuantity)} {h.underlyingSymbol}{h.underlyingSymbol !== "BTC" && " staked"}</p>
                     )}
                   </td>
                   <td className="num py-2.5 pr-3 text-right">{quantity(h.quantity)}</td>

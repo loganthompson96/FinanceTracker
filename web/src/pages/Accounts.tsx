@@ -5,7 +5,7 @@ import { api } from "../api/client";
 import { useAccounts, useDataMutation } from "../api/hooks";
 import { ACCOUNT_TYPES, type Account, type AccountType } from "../api/types";
 import { Badge, Button, Card, Empty, ErrorNote, Field, Input, Modal, PageHeader, Select, Spinner } from "../components/ui";
-import { ACCOUNT_TYPE_LABEL, money, relativeTime } from "../lib/format";
+import { ACCOUNT_TYPE_LABEL, btc, money, quantity, relativeTime } from "../lib/format";
 import { useScrollToHash } from "../lib/scroll";
 
 /** `id` is the #hash the dashboard links to (see categoryLink in Dashboard.tsx). */
@@ -53,13 +53,24 @@ export function AccountsPage() {
       <div className="flex flex-col gap-10">
         {GROUPS.map((g) => {
           const accounts = visible.filter((a) => g.types.includes(a.type));
-          if (accounts.length === 0) return null;
-          const total = accounts.filter((a) => !a.isHidden).reduce((s, a) => s + a.balance, 0);
+          // FBTC is held in a brokerage account but listed and counted here, as bitcoin.
+          const fbtc = g.id === "crypto" ? visible.filter((a) => a.fbtcShares > 0) : [];
+          if (accounts.length + fbtc.length === 0) return null;
+          const counted = (rows: Account[]) => rows.filter((a) => !a.isHidden);
+          const total = counted(accounts).reduce((s, a) => s + a.balance - a.fbtcValue, 0) + counted(fbtc).reduce((s, a) => s + a.fbtcValue, 0);
+          const totalBtc = g.id === "crypto" ? counted([...accounts, ...fbtc]).reduce((s, a) => s + a.btcAmount, 0) : 0;
           return (
             <Card key={g.id} id={g.id} title={g.title} action={<span className="num text-sm font-semibold">{money(total)}</span>}>
               <ul className="flex flex-col divide-y divide-line">
                 {accounts.map((a) => <AccountRow key={a.id} account={a} />)}
+                {fbtc.map((a) => <FbtcRow key={`fbtc-${a.id}`} account={a} />)}
               </ul>
+              {totalBtc > 0 && (
+                <p className="flex items-center justify-between gap-4 border-t border-ink pt-3 text-sm font-semibold">
+                  <span>Total bitcoin</span>
+                  <span className="num">{btc(totalBtc)}</span>
+                </p>
+              )}
             </Card>
           );
         })}
@@ -68,6 +79,24 @@ export function AccountsPage() {
         <ManualAccountForm onDone={() => setAdding(false)} />
       </Modal>
     </>
+  );
+}
+
+/** The FBTC in a brokerage or retirement account, shown as the bitcoin behind its shares. */
+function FbtcRow({ account: a }: { account: Account }) {
+  return (
+    <li className={`flex items-center justify-between gap-4 py-3 ${a.isHidden ? "opacity-50" : ""}`}>
+      <Link to={`/accounts/${a.id}`} className="min-w-0 flex-1 hover:underline">
+        <p className="truncate text-sm font-medium">Bitcoin in {a.name}</p>
+        <p className="text-xs text-muted">
+          ≈ {btc(a.btcAmount)} · {quantity(a.fbtcShares)} FBTC shares · updated {relativeTime(a.balanceAsOf)}
+        </p>
+      </Link>
+      <div className="flex items-center gap-3">
+        <Badge>FBTC</Badge>
+        <span className="num w-32 text-right text-sm font-semibold">{money(a.fbtcValue)}</span>
+      </div>
+    </li>
   );
 }
 
@@ -81,11 +110,12 @@ function AccountRow({ account: a }: { account: Account }) {
         <p className="text-xs text-muted">
           {a.institution ?? "—"} · {ACCOUNT_TYPE_LABEL[a.type]} · updated {relativeTime(a.balanceAsOf)}
           {a.balance !== a.postedBalance && <> · <span className="text-accent">incl. {money(a.balance - a.postedBalance)} pending</span></>}
+          {a.fbtcValue > 0 ? <> · excl. {money(a.fbtcValue)} of FBTC, under Crypto</> : a.btcAmount > 0 && <> · {btc(a.btcAmount)}</>}
         </p>
       </Link>
       <div className="flex items-center gap-3">
         <Badge>{SOURCE_LABEL[a.source]}</Badge>
-        <span className={`num w-32 text-right text-sm font-semibold ${a.balance < 0 ? "text-negative" : ""}`}>{money(a.balance)}</span>
+        <span className={`num w-32 text-right text-sm font-semibold ${a.balance < 0 ? "text-negative" : ""}`}>{money(a.balance - a.fbtcValue)}</span>
       </div>
     </li>
   );
